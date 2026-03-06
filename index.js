@@ -5,11 +5,21 @@ const Product = require("./models/Product");
 const app = express();
 app.use(express.json());
 
-mongoose.connect("mongodb+srv://harsh:Harsh1S2@cluster0.cxsb8iv.mongodb.net/?appName=Cluster0")
-.then(() => console.log("MongoDB Connected"))
+// MongoDB connection
+mongoose.connect("mongodb+srv://harsh:Harsh1S2@cluster0.cxsb8iv.mongodb.net/productCatalog")
+.then(() => {
+    console.log("MongoDB Connected");
+    runExperiment();
+})
 .catch(err => console.log(err));
 
 async function runExperiment(){
+
+try{
+
+const existing = await Product.findOne({ name: "Premium Headphones" });
+
+if(!existing){
 
 const product = new Product({
 name: "Premium Headphones",
@@ -41,8 +51,19 @@ avgRating: 5
 await product.save();
 console.log("Product Added");
 
+} else {
+
+console.log("Product already exists");
+
 }
 
+}catch(error){
+console.log(error);
+}
+
+}
+
+// Root route
 app.get("/", (req,res)=>{
 res.send("Product Catalog API Running");
 });
@@ -52,5 +73,3 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT,()=>{
 console.log("Server running");
 });
-
-runExperiment();
